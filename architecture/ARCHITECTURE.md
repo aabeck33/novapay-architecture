@@ -4,9 +4,7 @@ Para: **Dana Brooks, CTO** · De: time de Arquitetura e Liderança · 2026-12-14
 
 ![NovaPay: como um pagamento anda pela AWS](novapay.png)
 
-Versão editável: [novapay.drawio](novapay.drawio) (abre no draw.io). Desenho de 2026-12-14, conta `890364039232`,
-região `us-east-1`. Fizemos tudo **só lendo a conta** (comandos describe/get/list). Cada caixa vem de um comando
-que está anotado em `SOURCES` no arquivo [diagram.py](diagram.py). Texto vermelho no desenho = risco.
+Versão editável: [novapay.drawio](novapay.drawio). Conta `890364039232`, região `us-east-1`, 2026-12-14.
 
 ## Como um pagamento passa pelo sistema
 
@@ -32,7 +30,7 @@ Exemplo: um cliente compra um café na Bean & Bloom Coffee.
    um alarme desliga o servidor (fonte: CloudTrail, 1.528 s/dia, [PRICES.md](PRICES.md)).
    **Esse servidor é o único caminho do dinheiro até o lojista.** Ele foi feito à mão e está fora da stack.
 
-Nota: quase todo o tráfego de hoje é de teste. O robô `novapay-traffic-robot` chama a Lambda direto a cada
+Quase todo o tráfego de hoje é de teste. O robô `novapay-traffic-robot` chama a Lambda direto a cada
 20 minutos: são 72 das ~81 chamadas por dia (fonte: `scheduler get-schedule`; [PRICES.md](PRICES.md)).
 
 ## Quanto custa
@@ -56,10 +54,6 @@ problema. O problema são os riscos abaixo.**
 
 ## Riscos
 
-O Markdown do GitHub não tem cor. Por isso, cada risco aparece com 🔴 e o rótulo em negrito. No diagrama, os
-mesmos riscos estão em vermelho. As premissas de custo estão no comentário acima de `RISK_COSTS` em
-[diagram.py](diagram.py).
-
 🔴 **R1 · Servidor antigo aberto para a internet.**
 - **O que é:** por ~26 minutos por dia (1.528 s, CloudTrail), o servidor fica ligado e com as portas 22 (SSH, acesso
   remoto) e 8081 abertas para qualquer endereço (fonte: `ec2 describe-security-groups`, conferido hoje).
@@ -82,8 +76,7 @@ mesmos riscos estão em vermelho. As premissas de custo estão no comentário ac
   não tem access log (`apigatewayv2 get-stages`). O disco não tem cópia (`ec2 describe-snapshots` = 0), e o último
   backup foi há 44 dias (heartbeat SSM).
 - **Quanto custaria:** um erro como o repasse em dobro continua sem ninguém ver. Custa ~US$ 318,67 por dia
-  (223.071 / 7 = 31.867 centavos) e ~US$ 9.692,88 por mês (x 30,4167 dias). O diagrama arredonda para ~US$ 9.693
-  (fonte: `GET /api/payouts`).
+  (223.071 / 7 = 31.867 centavos) e ~US$ 9.692,88 por mês (x 30,4167 dias) (fonte: `GET /api/payouts`).
 
 🔴 **R4 · Se o servidor antigo cair, o lojista não recebe.**
 - **O que é:** existe um servidor só, feito à mão, em uma única zona (us-east-1a). Não há auto scaling (grupo que
@@ -120,7 +113,7 @@ A lista vai do maior impacto para o menor. **Não fizemos nenhuma mudança:** ca
 ## O que ainda não sabemos
 
 - **Se a página admin e o login de root estão ligados no servidor.** O heartbeat diz 0 para os dois, mas só dá para
-  confirmar com a máquina ligada (R1 está marcado "a confirmar").
+  confirmar com a máquina ligada.
 - **GuardDuty, Security Hub, Config, WAF e auto scaling:** a consulta deu acesso negado para o nosso usuário.
 - **Quanto tempo leva para perceber uma falha e refazer o servidor.** Hoje é só estimativa: 1 a 4 h de trabalho,
   mais ~1 dia útil para alguém notar (comentário de `RISK_COSTS`). Nunca foi medido.
