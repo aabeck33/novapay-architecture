@@ -28,6 +28,9 @@ from diagrams.aws.compute import Lambda
 from diagrams.aws.integration import EventbridgeScheduler
 
 OUT = "architecture/options/b/novapay-b"
+MOLDE = "architecture/options/a/layout.json"  # gere a opção (a) antes: as partes iguais ficam no mesmo lugar
+# as peças novas dos payouts ficam onde estavam o servidor antigo e o firewall dele
+PLACE = {"payout_sched": ("at", "legacy_sg"), "payout_fn": ("at", "legacy")}
 TITLE = "Opção (b): aposentar o servidor antigo de payouts"
 
 
@@ -133,6 +136,7 @@ ROWS, TOTAL = price_rows(payouts_cost)
 if __name__ == "__main__":
     render({
         "out": OUT, "title": TITLE, "nodes": NODES, "edges": EDGES, "layout": LAYOUT,
+        "pin_to": MOLDE, "place": PLACE,
         "groups": [(STACK, None, STYLE[STACK]), (PROPOSED, None, STYLE[PROPOSED]), (UNTAGGED, None, STYLE[UNTAGGED])],
         "spof": set(), "sources": SOURCES, "short": SHORT, "risk_costs": RISK_COSTS,
         "boxes": [

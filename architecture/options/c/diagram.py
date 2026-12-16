@@ -15,8 +15,8 @@ PREMISSAS a aprovar (Dana Brooks):
   para Lambda, API Gateway e DynamoDB na Price List (SKUs T3BEHFG5V4TZDT76, 6SKZPR8753NAAQ4W, 3SQQ3927Z9JFR3Z7,
   3VHHM5XHVVVUCGAJ, consultados em 2026-12-16).
 - CloudFront não tem região (é um serviço global). O "CloudFront" da (c) é a mesma distribuição E2YB5ID3OIR5GS com um
-  grupo de origens (origin group) com failover: us-east-1 primeiro, us-west-2 se der erro. Desenhado num grupo
-  "Borda global", fora das duas regiões.
+  grupo de origens (origin group) com failover: us-east-1 primeiro, us-west-2 se der erro. Fica no mesmo lugar das
+  opções (a) e (b), e o rótulo diz que ele é global.
 
 CONFLITO COM A SPEC (anotado, NÃO resolvido aqui; quem decide é a Dana):
 - O pedido da (c) inclui uma réplica de tabela global do DynamoDB na segunda região.
@@ -44,7 +44,6 @@ _spec.loader.exec_module(B)
 OUT = "architecture/options/c/novapay-c"
 TITLE = "Opção (c): a opção (b) mais uma segunda região para o Checkout"
 REGION2 = "us-west-2"
-GLOBAL = "Borda global da AWS (CloudFront não tem região)"
 EAST = "us-east-1 · N. Virginia · a região da NovaPay (POLICY.md seção 1)"
 WEST = f"{REGION2} · Oregon · SÓ NO PAPEL (POLICY.md permite 1 região) · região = PREMISSA a aprovar"
 PAPER = "SÓ NO PAPEL: POLICY.md seção 1 permite só us-east-1"
@@ -52,8 +51,8 @@ CONFLICT = ("CONFLITO COM A SPEC: a spec diz 'Dados e payouts não vão para ela
             "'a segunda região é só para o Checkout'. Dana decide.")
 
 N = {n[0]: n for n in B.NODES}
-N["cdn"] = ("cdn", 2, GLOBAL, N["cdn"][3], "cloudfront", "Site e CDN",
-            "CloudFront E2YB5ID3OIR5GS\n+ função novapay-rewrite\n"
+N["cdn"] = ("cdn", 2, STACK, N["cdn"][3], "cloudfront", "Site e CDN",
+            "CloudFront E2YB5ID3OIR5GS (global, sem região)\n+ função novapay-rewrite\n"
             f"PROPOSTO: grupo de origens /api/*: us-east-1 primeiro, {REGION2} se der erro",
             "páginas (S3) só em us-east-1: se ela cair, o site vive só do cache")
 N["payments"] = N["payments"][:6] + ("DynamoDB novapay-payments (714 itens)\n"
@@ -127,11 +126,14 @@ ROWS, TOTAL = price_rows(extra_cost)
 if __name__ == "__main__":
     render({
         "out": OUT, "title": TITLE, "nodes": NODES, "edges": EDGES, "layout": LAYOUT,
-        "groups": [(GLOBAL, None, ("#F4F0FF", "#8C4FFF", "rounded", "18")),
-                   (EAST, None, ("#F7F9FC", INK, "rounded,bold", "22")),
+        "groups": [(EAST, None, ("#F7F9FC", INK, "rounded,bold", "22")),
                    (STACK, EAST, STYLE[STACK]), (PROPOSED, EAST, STYLE[PROPOSED]), (UNTAGGED, EAST, STYLE[UNTAGGED]),
                    (WEST, None, ("#FFF8E6", AMBER, "rounded,dashed,bold", "22"))],
-        "layer": {**LAYER, "cdn": None}, "spof": set(), "sources": SOURCES, "short": SHORT,
+        "pin_to": B.MOLDE,
+        # a segunda região fica numa faixa nova embaixo, cada peça alinhada com a sua par em us-east-1
+        "place": {**B.PLACE, "apigw_w": ("below", "apigw"), "checkout_w": ("below", "api"),
+                  "payments_w": ("below", "payments")},
+        "layer": LAYER, "spof": set(), "sources": SOURCES, "short": SHORT,
         "risk_costs": RISK_COSTS,
         "legend_extra": [f'<FONT COLOR="{AMBER}">Grupo âmbar tracejado = segunda região, SÓ NO PAPEL</FONT>'],
         "boxes": [

@@ -12,13 +12,14 @@ Somente leitura: nada aqui chama a AWS. Os números vieram de comandos de leitur
 SOURCES e em PRICE (2026-12-16, conta 890364039232, us-east-1).
 """
 import html
+import json
 import os
 import sys
 import textwrap
 import xml.dom.minidom
 from decimal import ROUND_HALF_UP, Decimal as D
 
-from diagrams import Cluster, Diagram, Edge, getdiagram
+from diagrams import Cluster, Diagram, Edge
 from diagrams.aws.compute import Lambda
 from diagrams.aws.cost import Budgets
 from diagrams.aws.database import DynamodbTable
@@ -336,13 +337,136 @@ def html_box(title, rows, color, fill, border):
 
 def render(cfg):
     """cfg: out, title, nodes (lista), edges, layout, groups [(nome, pai, estilo)], spof, sources, short,
-    risk_costs, legend_extra, boxes [(título, linhas, cor, fundo, borda)]."""
+    risk_costs, legend_extra, boxes [(título, linhas, cor, fundo, borda)].
+    save_layout: grava as posições finais (JSON) para outras opções usarem como molde.
+    pin_to + place: usa o molde: o que existe no molde fica no MESMO lugar; place diz onde vai o que é novo."""
     nodes, edges = cfg["nodes"], cfg["edges"]
     ids = {n[0] for n in nodes}
     for a, b, *_ in edges:
         assert a in ids and b in ids, (a, b)
     miss = [n[0] for n in nodes if n[0] not in cfg["sources"] or n[0] not in cfg["short"]]
     assert not miss, f"caixas sem fonte: {miss}"
+
+    d, made = _build(cfg, None)
+    if cfg.get("pin_to"):
+        # 2ª passada: mesmas posições do molde; o graphviz só desenha (neato -n2), sem refazer o layout
+        with open(cfg["pin_to"], encoding="utf-8") as f:
+            ref = json.load(f)
+        pins = _pins(cfg, ref, _read_layout(d.dot.pipe(format="json", quiet=True)))
+        d, made = _build(cfg, pins)
+        with open(f"{cfg['out']}.png", "wb") as f:
+            f.write(d.dot.pipe(format="png", engine="neato", neato_no_op=2, quiet=True))
+        plain = d.dot.pipe(format="plain", engine="neato", neato_no_op=2, quiet=True).decode()
+    else:
+        plain = d.dot.pipe(format="plain", quiet=True).decode()
+        if cfg.get("save_layout"):
+            with open(cfg["save_layout"], "w", encoding="utf-8") as f:
+                json.dump(_read_layout(d.dot.pipe(format="json", quiet=True)), f, indent=1, sort_keys=True)
+
+    write_drawio(cfg, made, plain)
+    print(f"ok: {len(nodes)} caixas, {len(edges)} setas -> {cfg['out']}.png e {cfg['out']}.drawio")
+
+
+def _read_layout(raw):
+    """posições do graphviz (pontos, y para cima): nós (centro, largura, altura), grupos (bb) e setas (curva)."""
+    g = json.loads(raw)
+    objs = g.get("objects", [])
+    names = [o["name"] for o in objs]
+    out = {"bb": g["bb"], "nodes": {}, "clusters": {}, "edges": {}}
+    for o in objs:
+        if "pos" in o:
+            x, y = (float(v) for v in o["pos"].split(","))
+            out["nodes"][o["name"]] = [x, y, float(o["width"]) * 72, float(o["height"]) * 72]
+        elif "bb" in o:
+            out["clusters"][o["name"]] = o["bb"]
+    for e in g.get("edges", []):
+        if e.get("style") == "invis":
+            continue
+        out["edges"][_ekey(names[e["tail"]], names[e["head"]], e.get("label", ""))] = [e.get("pos"), e.get("lp")]
+    return out
+
+
+def _ekey(a, b, label):
+    return f"{a}|{b}|{label}"
+
+
+def _pins(cfg, ref, mine):
+    """Posições desta opção no sistema de coordenadas do molde."""
+    rn, sz = ref["nodes"], mine["nodes"]
+    pos = {}
+    for nid in (n[0] for n in cfg["nodes"]):
+        if nid in rn:
+            # alinhado pelo topo: o ícone fica no mesmo lugar do molde e o texto a mais cresce para baixo
+            x, y, _, h = rn[nid]
+            pos[nid] = [x, y + h / 2 - sz[nid][3] / 2]
+    # o que é novo: ("at", nó do molde) = no lugar dele; ("below", nó do molde) = faixa nova abaixo de tudo,
+    # alinhado na vertical com aquele nó
+    low = min(min(float(c.split(",")[1]) for c in ref["clusters"].values()),
+              min(v[1] - v[3] / 2 for v in rn.values()))
+    row_h = max([sz[k][3] for k, r in cfg.get("place", {}).items() if r[0] == "below"] or [0])
+    for nid, (kind, anchor) in cfg.get("place", {}).items():
+        x, y = rn[anchor][:2]
+        pos[nid] = [x, y] if kind == "at" else [x, low - 260 - row_h / 2]
+    missing = [n[0] for n in cfg["nodes"] if n[0] not in pos]
+    assert not missing, f"sem lugar no molde (use 'place'): {missing}"
+    # quadros de texto (legenda, riscos, preço): numa linha, no topo, a partir de onde começava a legenda do molde
+    boxes = sorted((k for k in sz if k.startswith("box")), key=lambda k: int(k[3:]))
+    x = rn["box0"][0] - rn["box0"][2] / 2
+    top = max(rn[k][1] + rn[k][3] / 2 for k in rn if k.startswith("box"))
+    for k in boxes:
+        w, h = sz[k][2:]
+        pos[k] = [x + w / 2, top - h / 2]
+        x += w + 40
+
+    def ext(nid):
+        x, y = pos[nid]
+        w, h = sz[nid][2:]
+        return [x - w / 2, y - h / 2, x + w / 2, y + h / 2]
+
+    # grupos: o do molde fica igual, só cresce se um texto maior passaria da borda;
+    # o novo é desenhado em volta do que tem dentro
+    bb = {}
+    parent = {g: p for g, p, _ in cfg["groups"]}
+    layer_of = cfg.get("layer", LAYER)
+
+    def around(parts, m, top):
+        return [min(e[0] for e in parts) - m, min(e[1] for e in parts) - m,
+                max(e[2] for e in parts) + m, max(e[3] for e in parts) + m + top]
+
+    def keep_or_grow(key, parts, m, top):
+        if key not in ref["clusters"]:
+            return around(parts, m, top)
+        r = [float(v) for v in ref["clusters"][key].split(",")]
+        need = around(parts, 12, 0)
+        return [min(r[0], need[0]), min(r[1], need[1]), max(r[2], need[2]), max(r[3], need[3])]
+
+    for g in parent:
+        for layer in LAYERS:
+            inner = [n[0] for n in cfg["nodes"] if n[2] == g and layer_of.get(n[0]) == layer]
+            if inner:
+                bb[(g, layer)] = keep_or_grow(f"cluster_{layer}", [ext(i) for i in inner], 24, 26)
+
+    def group_bb(g):
+        parts = [ext(n[0]) for n in cfg["nodes"] if n[2] == g and layer_of.get(n[0]) is None]
+        parts += [bb[(g, layer)] for layer in LAYERS if (g, layer) in bb]
+        parts += [group_bb(c) for c, p in parent.items() if p == g]
+        return keep_or_grow(f"cluster_{g}", parts, 30 if parent.get(g) is None else 24, 34)
+
+    for g in parent:
+        bb[g] = group_bb(g)
+    allb = list(bb.values()) + [ext(k) for k in pos]
+    graph_bb = [min(b[0] for b in allb) - 40, min(b[1] for b in allb) - 80,
+                max(b[2] for b in allb) + 40, max(b[3] for b in allb) + 40]
+    return {"pos": pos, "bb": bb, "graph_bb": graph_bb, "edges": ref["edges"]}
+
+
+def _fmt(b):
+    return ",".join(f"{v:.2f}" for v in b)
+
+
+def _build(cfg, pins):
+    """Monta o grafo. pins=None: o graphviz faz o layout (dot). pins: posições fixas do molde."""
+    nodes, edges = cfg["nodes"], cfg["edges"]
     groups = cfg["groups"]  # lista ordenada: (nome, pai ou None, (fundo, borda, estilo, fonte))
     children = {}
     for g, parent, _ in groups:
@@ -351,17 +475,23 @@ def render(cfg):
 
     graph_attr = {"fontsize": "30", "pad": "1.0", "nodesep": "0.7", "ranksep": "1.4", "splines": "spline",
                   "newrank": "true", "labelloc": "t", "fontcolor": INK}
+    if pins:
+        graph_attr.update({"bb": _fmt(pins["graph_bb"]), "splines": "true"})
+    cfg = {**cfg, "_pins": pins}
     made = {}
     with Diagram(cfg["title"], filename=cfg["out"], show=False, direction="LR", outformat="png",
-                 graph_attr=graph_attr, node_attr={"fontsize": "11"}):
+                 graph_attr=graph_attr, node_attr={"fontsize": "11"}) as d:
         for n in nodes:
             if n[2] is None:
                 made[n[0]] = _mk(n, cfg)
 
         def draw_group(g):
             bg, pen, st, fs = style[g]
-            with Cluster(g, graph_attr={"bgcolor": bg, "fontsize": fs, "pencolor": pen, "margin": "30",
-                                        "style": st, "fontcolor": pen if pen != "#5A6B86" else INK}):
+            ga = {"bgcolor": bg, "fontsize": fs, "pencolor": pen, "margin": "30",
+                  "style": st, "fontcolor": pen if pen != "#5A6B86" else INK}
+            if pins:
+                ga["bb"] = _fmt(pins["bb"][g])
+            with Cluster(g, graph_attr=ga):
                 for child in children.get(g, []):
                     draw_group(child)
                 members = [n for n in nodes if n[2] == g]
@@ -373,8 +503,11 @@ def render(cfg):
                         for n in inner:
                             _place(n, made, cfg)
                         continue
-                    with Cluster(layer, graph_attr={"bgcolor": "#FFFFFF", "pencolor": "#9AA8BC",
-                                                    "fontsize": "15", "margin": "24", "style": "rounded"}):
+                    la = {"bgcolor": "#FFFFFF", "pencolor": "#9AA8BC", "fontsize": "15", "margin": "24",
+                          "style": "rounded"}
+                    if pins:
+                        la["bb"] = _fmt(pins["bb"][(g, layer)])
+                    with Cluster(layer, graph_attr=la):
                         for n in inner:
                             _place(n, made, cfg)
 
@@ -392,12 +525,18 @@ def render(cfg):
                        [amber.format("Texto âmbar = PREMISSA ou CONFLITO: precisa de OK")],
                        [green.format("Grupo verde tracejado = PROPOSTO, não existe na conta")]]
         legend_rows += [[x] for x in cfg.get("legend_extra", [])]
-        prev = Blank(html_box("Legenda", legend_rows, INK, "#FFFFFF", "#9AA8BC"), **box)
+        def blank(i, label):
+            kw = {**box, "nodeid": f"box{i}"}
+            if pins:
+                kw["pos"] = "%.2f,%.2f!" % tuple(pins["pos"][f"box{i}"])
+            return Blank(label, **kw)
+
+        prev = blank(0, html_box("Legenda", legend_rows, INK, "#FFFFFF", "#9AA8BC"))
         extra = [("Riscos e quanto custariam (premissas: comentário de RISK_COSTS)",
                   [[red.format(f"<B>{c}</B>"), red.format(html.escape(w)), red.format(html.escape(k))]
                    for c, w, k in cfg["risk_costs"]], RED, "#FFF1F0", RED)] + cfg.get("boxes", [])
-        for title, rows, color, fill, border in extra:
-            b = Blank(html_box(title, rows, color, fill, border), **box)
+        for i, (title, rows, color, fill, border) in enumerate(extra, 1):
+            b = blank(i, html_box(title, rows, color, fill, border))
             prev >> Edge(style="invis") >> b
             prev = b
         for a, b in cfg.get("layout", []):
@@ -406,14 +545,16 @@ def render(cfg):
         for e in edges:
             a, b, text, risk, dashed = e[:5]
             both = len(e) > 5 and e[5]
+            kw = {}
+            if pins and _ekey(a, b, text) in pins["edges"]:
+                # a mesma seta do molde: a mesma curva e o rótulo no mesmo lugar
+                kw = dict(zip(("pos", "lp"), pins["edges"][_ekey(a, b, text)]))
+                kw = {k: v for k, v in kw.items() if v}
             made[a] >> Edge(label=text, color=RED if risk else "#3B4A5E",
                             fontcolor=RED if risk else "#3B4A5E", fontsize="10",
                             style="dashed" if dashed else "solid", dir="both" if both else "forward",
-                            penwidth="2" if risk else "1.2") >> made[b]
-        plain = getdiagram().dot.pipe(format="plain", quiet=True).decode()
-
-    write_drawio(cfg, made, plain)
-    print(f"ok: {len(nodes)} caixas, {len(edges)} setas -> {cfg['out']}.png e {cfg['out']}.drawio")
+                            penwidth="2" if risk else "1.2", **kw) >> made[b]
+    return d, made
 
 
 def _place(n, made, cfg):
@@ -428,8 +569,11 @@ def _place(n, made, cfg):
 
 def _mk(n, cfg):
     nid, _, _, icon, _, name, detail, risk = n
-    return icon(html_label(icon, label_lines(name, detail, risk, cfg["short"][nid])), image="",
-                fixedsize="false", width="0", height="0", margin="0.05")
+    kw = {}
+    if cfg.get("_pins"):
+        kw["pos"] = "%.2f,%.2f!" % tuple(cfg["_pins"]["pos"][nid])
+    return icon(html_label(icon, label_lines(name, detail, risk, cfg["short"][nid])), nodeid=nid, image="",
+                fixedsize="false", width="0", height="0", margin="0.05", **kw)
 
 
 # ---------------------------------------------------------------- draw.io (mesmas posições do PNG)

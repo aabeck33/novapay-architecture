@@ -29,6 +29,7 @@ from diagrams.aws.network import VPC
 from diagrams.aws.storage import ElasticBlockStoreEBSVolume
 
 OUT = "architecture/options/a/novapay-a"
+LAYOUT_JSON = "architecture/options/a/layout.json"
 TITLE = "Opção (a): manter o servidor antigo de payouts, só que maior"
 TAGGED = "Fora da stack (achado pela tag)"
 
@@ -145,6 +146,7 @@ WINDOW = [
 if __name__ == "__main__":
     render({
         "out": OUT, "title": TITLE, "nodes": NODES, "edges": EDGES, "layout": LAYOUT,
+        "save_layout": LAYOUT_JSON,  # molde: as opções (b) e (c) põem as partes iguais no mesmo lugar
         "groups": [(STACK, None, STYLE[STACK]), (TAGGED, None, ("#FFF1F0", RED, "rounded,dashed", "18")),
                    (UNTAGGED, None, STYLE[UNTAGGED])],
         "layer": {**LAYER, "wake": OPER, "vpc": OPER}, "spof": {"legacy"},
