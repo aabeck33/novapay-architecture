@@ -1,0 +1,227 @@
+<?xml version="1.0" ?>
+<mxfile host="diagram.py">
+  <diagram id="novapay" name="NovaPay">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="grp0" value="Stack novapay (CloudFormation, managed-by=platform)" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=14;fillColor=#EAF3FB;strokeColor=#5A6B86;strokeWidth=1;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="-7" y="686" width="5362" height="2288" as="geometry"/>
+        </mxCell>
+        <mxCell id="grp1" value="Fora da stack (achado pela tag)" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=14;fillColor=#FFF1F0;strokeColor=#D0021B;strokeWidth=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1763" y="3135" width="2290" height="736" as="geometry"/>
+        </mxCell>
+        <mxCell id="grp2" value="Fora da stack e SEM tag (achado pelo nome)" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=14;fillColor=#FFF1F0;strokeColor=#D0021B;strokeWidth=1;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="3678" y="2867" width="378" height="392" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer0" value="1 · Entrada: site e API" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;fillColor=#FFFFFF;strokeColor=#9AA8BC;strokeWidth=1;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="2812" y="1777" width="1174" height="418" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer1" value="2 · Aplicação" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;fillColor=#FFFFFF;strokeColor=#9AA8BC;strokeWidth=1;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="63" y="1492" width="4908" height="320" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer2" value="3 · Dados" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;fillColor=#FFFFFF;strokeColor=#9AA8BC;strokeWidth=1;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="4743" y="762" width="542" height="672" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer3" value="4 · Operação, controle e plataforma" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=12;fillColor=#FFFFFF;strokeColor=#9AA8BC;strokeWidth=1;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="893" y="2245" width="4075" height="659" as="geometry"/>
+        </mxCell>
+        <mxCell id="spof_legacy" value="SINGLE POINT OF FAILURE" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=8;fontStyle=1;fontSize=15;fillColor=#F8B4B4;strokeColor=#D0021B;strokeWidth=4;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="2801" y="3359" width="227" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="cliente" value="Celular do cliente&lt;br&gt;compra um café em /pay&lt;br&gt;fonte: Output BuyACoffee da&lt;br&gt;stack" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.mobile_client;" vertex="1" parent="1">
+          <mxGeometry x="1906" y="401" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="cdn" value="Site e CDN&lt;br&gt;CloudFront E2YB5ID3OIR5GS&lt;br&gt;+ função novapay-rewrite&lt;br&gt;fonte: cloudfront&lt;br&gt;get-distribution-config" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;" vertex="1" parent="1">
+          <mxGeometry x="2875" y="1834" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="web" value="Páginas do site&lt;br&gt;S3 novapay-web-890364039232&lt;br&gt;fonte: list-stack-resources" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#7AA116;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.bucket;" vertex="1" parent="1">
+          <mxGeometry x="3828" y="1821" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="apigw" value="Porta da API&lt;br&gt;HTTP API bz90swxuzg&lt;br&gt;ANY /api/{proxy+}, auth NONE&lt;br&gt;fonte: apigatewayv2 get-routes&lt;br&gt;R2 · Rota sem autenticação&lt;br&gt;R3 · Sem access log" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;" vertex="1" parent="1">
+          <mxGeometry x="3828" y="2007" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="Cérebro dos pagamentos&lt;br&gt;Lambda novapay-api&lt;br&gt;(payments, refunds, payouts,&lt;br&gt;status)&lt;br&gt;fonte: lambda&lt;br&gt;get-function-configuration +&lt;br&gt;get-account-settings&lt;br&gt;R2 · Só confere x-legacy-token&lt;br&gt;A1 · Perde centavo (float)&lt;br&gt;N1 · 10x: ~29 Lambdas&lt;br&gt;simultâneas em média; a conta&lt;br&gt;permite 10" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+          <mxGeometry x="4383" y="1540" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="payments" value="Tabela de pagamentos&lt;br&gt;DynamoDB novapay-payments (714&lt;br&gt;itens)&lt;br&gt;fonte: dynamodb describe-table&lt;br&gt;RISCO: sem backup contínuo&lt;br&gt;(PITR) nem proteção contra&lt;br&gt;exclusão" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.table;" vertex="1" parent="1">
+          <mxGeometry x="4823" y="1232" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="ledger" value="Livro-razão&lt;br&gt;DynamoDB novapay-ledger&lt;br&gt;fonte: dynamodb describe-table&lt;br&gt;RISCO: sem backup contínuo&lt;br&gt;(PITR) nem proteção contra&lt;br&gt;exclusão" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.table;" vertex="1" parent="1">
+          <mxGeometry x="4823" y="1019" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="refunds" value="Tabela de estornos&lt;br&gt;DynamoDB novapay-refunds&lt;br&gt;fonte: dynamodb describe-table&lt;br&gt;RISCO: sem backup contínuo&lt;br&gt;(PITR) nem proteção contra&lt;br&gt;exclusão" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.table;" vertex="1" parent="1">
+          <mxGeometry x="5127" y="806" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="payouts" value="Tabela de repasses ao lojista&lt;br&gt;DynamoDB novapay-payouts&lt;br&gt;fonte: dynamodb describe-table&lt;br&gt;+ GET /api/payouts&lt;br&gt;R2 · Repasse sem idempotência&lt;br&gt;RISCO: sem PITR; repasses em&lt;br&gt;dobro gravados" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.table;" vertex="1" parent="1">
+          <mxGeometry x="5127" y="1232" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="receipts" value="Recibos dos clientes&lt;br&gt;S3&lt;br&gt;novapay-receipts-890364039232&lt;br&gt;fonte: s3api&lt;br&gt;get-bucket-policy-status&lt;br&gt;RISCO: público: qualquer um&lt;br&gt;com o link lê o recibo" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.bucket;" vertex="1" parent="1">
+          <mxGeometry x="4823" y="806" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="bus" value="Barramento de eventos&lt;br&gt;EventBridge novapay&lt;br&gt;0 regras: ninguém escuta&lt;br&gt;fonte: events list-rules (0&lt;br&gt;regras)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.eventbridge_custom_event_bus;" vertex="1" parent="1">
+          <mxGeometry x="4823" y="1536" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="logs" value="Logs das Lambdas&lt;br&gt;log groups&lt;br&gt;/aws/lambda/novapay-*&lt;br&gt;(novapay-api sem retenção)&lt;br&gt;fonte: logs&lt;br&gt;describe-log-groups" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_logs;" vertex="1" parent="1">
+          <mxGeometry x="4823" y="2408" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="robot" value="Robô de tráfego&lt;br&gt;Scheduler&lt;br&gt;novapay-traffic-robot&lt;br&gt;rate(20 minutes)&lt;br&gt;fonte: scheduler get-schedule" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eventbridge_scheduler;" vertex="1" parent="1">
+          <mxGeometry x="3828" y="1540" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="status_sched" value="Relógio da página de status&lt;br&gt;Scheduler&lt;br&gt;novapay-status-checks&lt;br&gt;rate(5 minutes)&lt;br&gt;fonte: scheduler get-schedule" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eventbridge_scheduler;" vertex="1" parent="1">
+          <mxGeometry x="140" y="1588" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="status_fn" value="Checagens da página /status&lt;br&gt;Lambda novapay-status&lt;br&gt;fonte: lambda&lt;br&gt;get-function-configuration" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+          <mxGeometry x="973" y="1594" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="legacy" value="Servidor antigo de repasses&lt;br&gt;EC2 i-05bff278c47705165&lt;br&gt;(novapay-payouts-legacy)&lt;br&gt;MAIOR: t4g.micro -&gt; t4g.small&lt;br&gt;(2 vCPU, 2 GiB; US$ 0,0168/h)&lt;br&gt;us-east-1a, managed-by=hand&lt;br&gt;PREMISSA: small = menor passo&lt;br&gt;acima. CPU máx. 1,95% na&lt;br&gt;rodada e crédito unlimited:&lt;br&gt;maior não acelera, só dá&lt;br&gt;memória&lt;br&gt;fonte: describe-instances +&lt;br&gt;CloudWatch CPU&lt;br&gt;R4 · Ponto único: cai =&lt;br&gt;ninguém recebe&lt;br&gt;N2 · 10x: rodada ~6 h, passa&lt;br&gt;de 22:00 CT&lt;br&gt;R2 · 2 crons pagam em dobro&lt;br&gt;R2 · Token em texto aberto&lt;br&gt;R1 · Admin e root expostos (a&lt;br&gt;confirmar)" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="1">
+          <mxGeometry x="2875" y="3403" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="legacy_sg" value="Firewall do servidor antigo&lt;br&gt;SG novapay-legacy-sg&lt;br&gt;(sg-054a438d892546d5d)&lt;br&gt;fonte: ec2&lt;br&gt;describe-security-groups&lt;br&gt;R1 · SSH (22) e 8081 abertos&lt;br&gt;para a internet" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.security_group;" vertex="1" parent="1">
+          <mxGeometry x="1906" y="3255" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="legacy_vol" value="Disco do servidor antigo&lt;br&gt;EBS vol-08bcfc332922a2cb9, 8&lt;br&gt;GiB gp3&lt;br&gt;(não muda com o tamanho)&lt;br&gt;fonte: ec2 describe-volumes +&lt;br&gt;heartbeat&lt;br&gt;R4 · 93% cheio: cheio trava o&lt;br&gt;payout&lt;br&gt;R3 · Sem criptografia nem&lt;br&gt;snapshot" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.volume;" vertex="1" parent="1">
+          <mxGeometry x="3828" y="3441" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="wake" value="Despertador do servidor antigo&lt;br&gt;Scheduler novapay-wake-legacy&lt;br&gt;17:55 America/Chicago&lt;br&gt;fonte: scheduler get-schedule&lt;br&gt;RISCO: sem DLQ: se não&lt;br&gt;acordar, ninguém sabe" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eventbridge_scheduler;" vertex="1" parent="1">
+          <mxGeometry x="973" y="2695" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="alarms" value="Alarmes&lt;br&gt;8 alarmes CloudWatch novapay-*&lt;br&gt;fonte: cloudwatch&lt;br&gt;describe-alarms&lt;br&gt;R3 · Alarmes não avisam&lt;br&gt;ninguém&lt;br&gt;R3 · Sem CloudTrail na conta&lt;br&gt;RISCO: nenhum alarme na API" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.alarm;" vertex="1" parent="1">
+          <mxGeometry x="1906" y="2688" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="backups" value="Cofre de backups&lt;br&gt;S3&lt;br&gt;novapay-backups-890364039232&lt;br&gt;fonte: s3api list-objects-v2&lt;br&gt;(0 objetos)&lt;br&gt;R3 · Último backup há 44 dias" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.bucket;" vertex="1" parent="1">
+          <mxGeometry x="5127" y="1015" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="vpc" value="Rede da NovaPay&lt;br&gt;VPC novapay-vpc 10.42.0.0/16&lt;br&gt;2 subnets (1a, 1b) + IGW +&lt;br&gt;rotas&lt;br&gt;(só o servidor usa)&lt;br&gt;fonte:&lt;br&gt;describe-network-interfaces&lt;br&gt;R1 · IP público automático&lt;br&gt;R3 · Sem VPC flow logs" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.vpc;" vertex="1" parent="1">
+          <mxGeometry x="4150" y="2651" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="ssm" value="Parâmetros SSM&lt;br&gt;/novapay/legacy/heartbeat,&lt;br&gt;/novapay/module e outros&lt;br&gt;fonte: ssm describe-parameters&lt;br&gt;(sem tag)&lt;br&gt;RISCO: fora da stack e sem&lt;br&gt;tag: sem dono declarado" style="sketch=0;outlineConnect=0;fontColor=#D0021B;gradientColor=none;fillColor=#D0021B;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.parameter_store;" vertex="1" parent="1">
+          <mxGeometry x="3828" y="2987" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="platform" value="Ferramenta novapay&lt;br&gt;(plataforma)&lt;br&gt;Lambda novapay-platform&lt;br&gt;(só leitura para agentes)&lt;br&gt;fonte: list-stack-resources" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+          <mxGeometry x="2875" y="2528" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="budget" value="Orçamento de US$ 50&lt;br&gt;Budget novapay-budget&lt;br&gt;2 ações de hard stop&lt;br&gt;fonte: list-stack-resources" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.budgets;" vertex="1" parent="1">
+          <mxGeometry x="1906" y="2482" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="identity" value="Identidade do agente&lt;br&gt;user novapay-agent&lt;br&gt;políticas NovaPayAgent,&lt;br&gt;NovaPayBoundary&lt;br&gt;roles NovaPayStackRole-*&lt;br&gt;fonte: list-stack-resources +&lt;br&gt;sts" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.identity_and_access_management;" vertex="1" parent="1">
+          <mxGeometry x="2875" y="2322" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="secret" value="Cofre da chave do agente&lt;br&gt;Secrets Manager&lt;br&gt;novapay-agent-key&lt;br&gt;(valor nunca lido)&lt;br&gt;fonte: secretsmanager&lt;br&gt;list-secrets (só o nome)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#DD344C;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.secrets_manager;" vertex="1" parent="1">
+          <mxGeometry x="1906" y="2289" width="78" height="78" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="1. abre /pay (HTTPS)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="cliente" target="cdn">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="páginas: / e /assets/*" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="cdn" target="web">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="2. /api/*" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="cdn" target="apigw">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="3. chama (AWS_PROXY)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="apigw" target="api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="4. grava o pagamento" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="api" target="payments">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="4. lança no razão" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="api" target="ledger">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="estornos" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="api" target="refunds">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="5. gera recibo HTML" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="api" target="receipts">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="lê recibo por link público" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#D0021B;fontColor=#D0021B;fontSize=10;strokeWidth=2;dashed=1;" edge="1" parent="1" source="cliente" target="receipts">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="publica evento (EVENT_BUS)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="api" target="bus">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="logs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="api" target="logs">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="clientes de teste a cada 20 min" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="robot" target="api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="a cada 5 min" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="status_sched" target="status_fn">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" value="logs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="status_fn" target="logs">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" value="confere backups" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="status_fn" target="backups">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e15" value="grava /novapay/module" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#D0021B;fontColor=#D0021B;fontSize=10;strokeWidth=2;dashed=1;" edge="1" parent="1" source="platform" target="ssm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e16" value="publica páginas (WEB_BUCKET)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="platform" target="web">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e17" value="logs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="platform" target="logs">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e18" value="confere gasto" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="status_fn" target="budget">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e19" value="US$ 50: tira permissões (HardStopAgent)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="budget" target="identity">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e20" value="guarda a chave de acesso" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="secret" target="identity">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e21" value="R2: cria 1 repasse por chamada" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#D0021B;fontColor=#D0021B;fontSize=10;strokeWidth=2;dashed=0;" edge="1" parent="1" source="api" target="payouts">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e22" value="18:00 CT: 2 crons POST /api/payouts/run (x-legacy-token) R4 · único caminho, sem retry · N2 · 10x termina ~00:00" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#D0021B;fontColor=#D0021B;fontSize=10;strokeWidth=2;dashed=0;" edge="1" parent="1" source="legacy" target="apigw">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e23" value="R1 · 22 e 8081 de 0.0.0.0/0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#D0021B;fontColor=#D0021B;fontSize=10;strokeWidth=2;dashed=0;" edge="1" parent="1" source="legacy_sg" target="legacy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e24" value="disco raiz 93%" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#D0021B;fontColor=#D0021B;fontSize=10;strokeWidth=2;dashed=0;" edge="1" parent="1" source="legacy" target="legacy_vol">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e25" value="17:55 liga (ec2:StartInstances)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="wake" target="legacy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e26" value="métricas CPU, disco, status" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="legacy" target="alarms">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e27" value="ocioso 30 min: desliga (ec2:stop)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=0;" edge="1" parent="1" source="alarms" target="legacy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e28" value="deveria copiar backups (vazio)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#D0021B;fontColor=#D0021B;fontSize=10;strokeWidth=2;dashed=1;" edge="1" parent="1" source="legacy" target="backups">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e29" value="roda na subnet de us-east-1a" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="legacy" target="vpc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e30" value="batimento (heartbeat)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#D0021B;fontColor=#D0021B;fontSize=10;strokeWidth=2;dashed=1;" edge="1" parent="1" source="legacy" target="ssm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e31" value="US$ 50: desliga (HardStopLegacy)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#3B4A5E;fontColor=#3B4A5E;fontSize=10;strokeWidth=1;dashed=1;" edge="1" parent="1" source="budget" target="legacy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="title" value="Opção (a): manter o servidor antigo de payouts, só que maior" style="text;html=1;fontSize=24;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="0" y="-120" width="1800" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="box0" value="&lt;b&gt;Legenda&lt;/b&gt;&lt;br&gt;Vermelho = RISCO (uma frase cada)&lt;br&gt;Moldura vermelha cheia = SINGLE POINT OF FAILURE&lt;br&gt;Seta vermelha = fluxo com risco&lt;br&gt;Tracejado = chamada de apoio&lt;br&gt;Caixa rosa = fora da stack&lt;br&gt;Âmbar = PREMISSA ou CONFLITO (precisa de OK)&lt;br&gt;Verde tracejado = PROPOSTO (não existe na conta)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#FFFFFF;fontColor=#232F3E;strokeColor=#5A6B86;" vertex="1" parent="1">
+          <mxGeometry x="5427" y="20" width="760" height="166" as="geometry"/>
+        </mxCell>
+        <mxCell id="box1" value="&lt;b&gt;Riscos e quanto custariam&lt;/b&gt;&lt;br&gt;R1 · Portas 22 e 8081 abertas para a internet: invasão leva ao token (R2); máquina ocupada não desliga: até 730 h x US$ 0,0218 = US$ 15,91/mês&lt;br&gt;R2 · 2 crons + token fixo + repasse sem idempotência: amostra: ~US$ 318,67/dia pagos a mais; se valer para todos: ~US$ 2,0M (1x) / ~US$ 20M (10x) por noite&lt;br&gt;R3 · Ninguém é avisado; sem trilha; disco sem cópia: o erro de cima dura dias sem ser visto&lt;br&gt;R4 · Ponto único em 1 AZ; disco 93% cheio: noite sem payout: ~US$ 2,0M (1x) / ~US$ 20M (10x) atrasados; o dia perdido não é pago sozinho&lt;br&gt;N2 · Janela até 22:00 CT estourada em 10x: ~6 h de rodada: ~16.067 lojistas e ~US$ 6,7M atrasados toda noite; servidor maior não resolve&lt;br&gt;N1 · Conta permite 10 Lambdas simultâneas: 10x precisa de ~29: pagamento recusado = venda perdida (pedir cota; não medido)&lt;br&gt;A1 · int(price*100) perde 1 centavo: 33 de 200 pagamentos da amostra; em 10x, ~1 centavo em 16,5% deles" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#FFF1F0;fontColor=#D0021B;strokeColor=#D0021B;" vertex="1" parent="1">
+          <mxGeometry x="5427" y="206" width="760" height="166" as="geometry"/>
+        </mxCell>
+        <mxCell id="box2" value="&lt;b&gt;Payouts até 22:00 CT? (a conta)&lt;/b&gt;&lt;br&gt;1x: 4.820 payouts em ~35 min (10x-brief.md:18) → termina ~18:35 CT: dentro do limite&lt;br&gt;10x: ~6 h (10x-brief.md:18) → termina ~00:00 CT: 2 h depois das 22:00 (spec, resposta 2)&lt;br&gt;Em 10x, às 22:00 só ~2/3 receberam: ~16.067 lojistas atrasados por noite&lt;br&gt;t4g.small não muda a conta: CPU máx. 1,95% na rodada (CloudWatch, 12 a 15/12),&lt;br&gt;crédito unlimited. A rodada espera a rede (1 chamada por payout), não a CPU." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#FFFFFF;fontColor=#232F3E;strokeColor=#9AA8BC;" vertex="1" parent="1">
+          <mxGeometry x="5427" y="392" width="760" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="box3" value="&lt;b&gt;Preço por mês, us-east-1, Price List (RASCUNHO do passo 3: aguarda OK da Dana e da Rachel Kim)&lt;/b&gt;&lt;br&gt;Peça | 1x | 10x&lt;br&gt;Fixos da plataforma (PRICES.md:22-38) | US$ 4,63 | US$ 4,63&lt;br&gt;CloudFront (site e CDN) | US$ 22,78 | US$ 227,82&lt;br&gt;API Gateway (porta da API) | US$ 2,29 | US$ 22,95&lt;br&gt;Lambda novapay-api | US$ 25,54 | US$ 255,43&lt;br&gt;DynamoDB (pagamentos, razão, estornos) | US$ 3,18 | US$ 31,78&lt;br&gt;S3 recibos | US$ 11,47 | US$ 114,71&lt;br&gt;EventBridge + logs | US$ 3,02 | US$ 30,16&lt;br&gt;Servidor t4g.small + IPv4 público | US$ 0,72 | US$ 4,21&lt;br&gt;Disco 8 GiB gp3 + métrica de disco | US$ 0,67 | US$ 0,67&lt;br&gt;Payouts pela API (2 crons = 2x chamadas) | US$ 4,03 | US$ 40,25&lt;br&gt;Despertador 17:55 | US$ 0,00 | US$ 0,00&lt;br&gt;Total por mês | US$ 78,33 | US$ 732,61&lt;br&gt;Teto da Dana em 10x (spec, resposta 1) |  | US$ 3.000,00" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;fillColor=#FFFFFF;fontColor=#232F3E;strokeColor=#9AA8BC;" vertex="1" parent="1">
+          <mxGeometry x="5427" y="542" width="760" height="292" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
