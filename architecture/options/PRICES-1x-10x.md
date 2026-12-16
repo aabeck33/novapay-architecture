@@ -1,6 +1,6 @@
-# NovaPay em 10×: preço por mês das opções (a), (b) e (c)
+# NovaPay em 10×: preço por mês das opções (a), (b), (c) e (d)
 
-- **Data:** 2026-12-16 · **Região:** us-east-1 (a segunda região da (c), us-west-2, só no papel) · **Status:** RASCUNHO do passo 3 da spec, aguarda o OK da Dana Brooks e da Rachel Kim.
+- **Data:** 2026-12-16 · **Região:** us-east-1 (a segunda região da (c) e da (d), us-west-2, só no papel) · **Status:** RASCUNHO do passo 3 da spec, aguarda o OK da Dana Brooks e da Rachel Kim.
 - **Preço:** AWS Price List (`aws pricing get-products --region us-east-1`), consultada de novo em 2026-12-16. Preço cheio, **sem free tier**: quando a tabela traz uma primeira faixa de US$ 0 (DynamoDB armazenamento, Scheduler, CloudFront Functions, Budgets, health check do Route 53), usamos a faixa paga (`PRICES.md:4-6`).
 - **Contas:** em `Decimal`. Cada linha aparece com 4 casas; o total é a soma exata arredondada para **centavos inteiros** (`POLICY.md` seção 4), mostrado com 2 casas. GB = 2^30 bytes.
 - **Isto é uma estimativa.** Nada foi criado na AWS. Cost Explorer não foi usado (não há histórico em 10×).
@@ -38,8 +38,9 @@
 | (a) Servidor antigo maior (t4g.small) | US$ 89,46 | US$ 844,23 | sim | Lambda `novapay-api` (arm64, 256 MB): computação: US$ 250,84 | Payouts pela API: 1 chamada por lojista (API Gateway + Lambda 0,436 s + 4 WRU + 1 RRU + logs): US$ 8,49 |
 | (b) Payouts serverless | US$ 88,12 | US$ 839,31 | sim | Lambda `novapay-api` (arm64, 256 MB): computação: US$ 250,84 | Lambda `novapay-payouts` (arm64, 512 MB): computação (0,436 s por payout = teto): US$ 4,26 |
 | (c) (b) + Checkout em us-west-2 | US$ 101,56 | US$ 936,74 | sim | Lambda `novapay-api` (arm64, 256 MB): computação: US$ 250,84 | SÓ NO PAPEL · DynamoDB us-west-2: réplica de `novapay-payments` (12 meses, tabela + índice): US$ 64,63 |
+| (d) (c) + NovaPay inteira em us-west-2 (ativo-passivo) | US$ 120,49 | US$ 1.126,01 | sim | Lambda `novapay-api` (arm64, 256 MB): computação: US$ 250,84 | SÓ NO PAPEL · S3 us-west-2: cópia dos recibos (replicação = 1 PUT por recibo): US$ 114,06 |
 
-**O que move o custo:** o Checkout, não os payouts. Em 10×, a Lambda `novapay-api` (US$ 250,84) pesa mais porque cada pagamento leva ~3,3 s de Lambda; depois vêm o CloudFront (US$ 223,05 somando requisições e saída), a gravação de um recibo por pagamento no S3 (US$ 114,06) e um ano de dados no DynamoDB (US$ 99,44). Essas linhas são iguais nas três opções: a diferença entre (a) e (b) é de US$ 4,92 por mês em 10×. A (c) custa US$ 97,43 a mais que a (b) em 10×, quase tudo para guardar a réplica da tabela de pagamentos em us-west-2.
+**O que move o custo:** o Checkout, não os payouts. Em 10×, a Lambda `novapay-api` (US$ 250,84) pesa mais porque cada pagamento leva ~3,3 s de Lambda; depois vêm o CloudFront (US$ 223,05 somando requisições e saída), a gravação de um recibo por pagamento no S3 (US$ 114,06) e um ano de dados no DynamoDB (US$ 99,44). Essas linhas são iguais nas três opções: a diferença entre (a) e (b) é de US$ 4,92 por mês em 10×. A (c) custa US$ 97,43 a mais que a (b) em 10×, quase tudo para guardar a réplica da tabela de pagamentos em us-west-2. A (d) custa US$ 189,27 a mais que a (c) e US$ 286,70 a mais que a (b) em 10×: as 4 tabelas e os recibos copiados e guardados em us-west-2 (a maior linha própria é a cópia dos recibos, US$ 114,06).
 
 **Pago por uso:** as peças serverless crescem junto com o tráfego (Checkout de us-east-1: US$ 82,58 em 1× para US$ 825,80 em 10×). As peças paradas custam US$ 0: a API e a Lambda de us-west-2 na (c) e a fila de erros na (b).
 
@@ -179,6 +180,76 @@ Ordenada da mais cara para a mais barata em 10×. Linhas marcadas "(fixo)" não 
 **Nota, fora do total: um dia de failover.** Se us-east-1 cair um dia inteiro em 10×, us-west-2 atende ~750.000 pagamentos: ~US$ 10,04 de API Gateway, Lambda e escritas (tabela + índice) lá, e quase o mesmo valor **deixa** de ser gasto em us-east-1. O total do mês quase não muda.
 
 **Nota, fora do total: cópia inicial da réplica.** Criar a réplica copia a tabela inteira uma vez (escritas replicadas + transferência). É um custo de uma vez, não por mês, e não está na tabela.
+
+## Opção (d) (c) + NovaPay inteira em us-west-2
+
+Pedido da Dana em 2026-12-16 (`options/d/diagram.py:10-12`): a (c), mais a NovaPay inteira em us-west-2, com os
+payouts. Parte das mesmas linhas da (c); as linhas da réplica só de `novapay-payments` e a Lambda `novapay-checkout`
+dão lugar às linhas abaixo, para as 4 tabelas e os recibos. Ordenada da mais cara para a mais barata em 10×.
+
+**Premissas próprias da (d)** (OK de 2026-12-16; a confirmar com a Dana e a Mei Chen):
+- **Ativo-passivo:** us-east-1 roda tudo num dia normal. As Lambdas e a API de us-west-2 ficam paradas (US$ 0), e o
+  relógio de payouts de lá fica DESLIGADO até o failover (`options/d/diagram.py:17-18`).
+- **Tabelas globais:** cada item gravado nas 4 tabelas (pagamento ou estorno + razão; payout + razão) vira 1 rWRU em
+  us-west-2, mais 1 WRU do índice `by_merchant` da réplica. Bytes por item: `describe-table` de 2026-12-16 (como na (c)).
+- **Recibos:** a replicação do S3 grava 1 PUT por recibo em us-west-2 e guarda 12 meses lá; a cópia passa pela
+  transferência entre regiões.
+- **Região:** us-west-2, a mesma da (c) (`options/c/diagram.py:14`). SÓ NO PAPEL (`POLICY.md` seção 1).
+
+| Peça | Preço unitário | Fonte (Price List) | Quantidade 1× | Quantidade 10× | US$/mês 1× | US$/mês 10× |
+|---|---|---|---|---|---|---|
+| Lambda `novapay-api` (arm64, 256 MB): computação | US$ 0,0000133334 por GB-s (faixa 1) | `AWSLambda` `usagetype=Lambda-GB-Second-ARM` `regionCode=us-east-1` SKU 72SBSFWPMDTH8S3J | 2.294.940 chamadas x 3,279 s x 0,25 GB = 1.881.277 GB-s | 22.949.400 chamadas x 3,279 s x 0,25 GB = 18.812.771 GB-s | US$ 25,0838 | US$ 250,8382 |
+| S3 recibos: gravação (PUT) | US$ 0,005 por 1.000 | `AmazonS3` `usagetype=Requests-Tier1` `regionCode=us-east-1` SKU E9YHNFENF4XQBZR6 | 2.281.253 PUT | 22.812.525 PUT | US$ 11,4063 | US$ 114,0626 |
+| CloudFront: requisições HTTPS | US$ 0,01 por 10.000 | `AmazonCloudFront` `usagetype=US-Requests-Tier2-HTTPS` SKU NPFD6SEH9MXS8M4J | 11.406.263 requisições (5 por pagamento) | 114.062.625 requisições (5 por pagamento) | US$ 11,4063 | US$ 114,0626 |
+| SÓ NO PAPEL · S3 us-west-2: cópia dos recibos (replicação = 1 PUT por recibo) | US$ 0,005 por 1.000 | `AmazonS3` `usagetype=USW2-Requests-Tier1` `regionCode=us-west-2` SKU D4PMUVH6F64HK2D6 | 2.281.253 PUT | 22.812.525 PUT | US$ 11,4063 | US$ 114,0626 |
+| CloudFront: saída para a internet (EUA) | US$ 0,085 por GB (primeiros 10 TB) | `AmazonCloudFront` `usagetype=US-DataTransfer-Out-Bytes` SKU GV2WFGX37Q9PDSHF | 124,64 GB | 1.246 GB | US$ 10,5943 | US$ 105,9428 |
+| DynamoDB: armazenamento (12º mês, 12 meses acumulados; 4 tabelas + índices `by_merchant`) | US$ 0,25 por GB-mês (faixa paga) | `AmazonDynamoDB` `usagetype=TimedStorage-ByteHrs` `regionCode=us-east-1` SKU F3E2EDSYC6ZNW7XP | 39,77 GB | 397,75 GB | US$ 9,9437 | US$ 99,4370 |
+| SÓ NO PAPEL · DynamoDB us-west-2: réplica das 4 tabelas (12 meses, tabelas + índices) | US$ 0,25 por GB-mês (faixa paga) | `AmazonDynamoDB` `usagetype=USW2-TimedStorage-ByteHrs` `regionCode=us-west-2` SKU UNCJFSHZ2ZQGDPJV | 39,77 GB | 397,75 GB | US$ 9,9437 | US$ 99,4370 |
+| DynamoDB: escritas do Checkout (pagamento ou estorno + razão, cada um com índice = 4 WRU) | US$ 0,625 por milhão de WRU | `AmazonDynamoDB` `usagetype=WriteRequestUnits` `regionCode=us-east-1` SKU FGXVD96DKJMUASY3 | 9.179.760 WRU | 91.797.601 WRU | US$ 5,7374 | US$ 57,3735 |
+| SÓ NO PAPEL · DynamoDB us-west-2: escrita replicada (1 rWRU por item das 4 tabelas) | US$ 0,625 por milhão de rWRU | `AmazonDynamoDB` `usagetype=USW2-ReplWriteRequestUnits` `regionCode=us-west-2` SKU 3VHHM5XHVVVUCGAJ | 4.883.097 rWRU | 48.830.970 rWRU | US$ 3,0519 | US$ 30,5194 |
+| SÓ NO PAPEL · DynamoDB us-west-2: índices `by_merchant` das réplicas (1 WRU por item) | US$ 0,625 por milhão de WRU | `AmazonDynamoDB` `usagetype=USW2-WriteRequestUnits` `regionCode=us-west-2` SKU 4G4G98VBTENWGY5R | 4.883.097 WRU | 48.830.970 WRU | US$ 3,0519 | US$ 30,5194 |
+| API Gateway HTTP API: requisições | US$ 1,00 por milhão (primeiros 300 M) | `AmazonApiGateway` `usagetype=USE1-ApiGatewayHttpRequest` SKU FC2TWT2UEPTBKVBX | 2.294.940 requisições | 22.949.400 requisições | US$ 2,2949 | US$ 22,9494 |
+| EventBridge: 1 evento por pagamento ou estorno | US$ 1,00 por milhão | `AWSEvents` `usagetype=USE1-Event-64K-Chunks` `operation=PutEvents` SKU ZA92ERYNKX457AJD | 2.294.940 eventos | 22.949.400 eventos | US$ 2,2949 | US$ 22,9494 |
+| S3 recibos: leitura pelo link (PREMISSA: 1 por pagamento) | US$ 0,004 por 10.000 GET | `AmazonS3` `usagetype=Requests-Tier2` `regionCode=us-east-1` SKU ZWQ6Q48CRJXX4FXE | 2.281.253 GET | 22.812.525 GET | US$ 0,9125 | US$ 9,1250 |
+| S3 recibos: armazenamento (12 meses acumulados) | US$ 0,023 por GB-mês | `AmazonS3` `usagetype=TimedStorage-ByteHrs` `regionCode=us-east-1` SKU WP9ANXZGBYYSGJEA | 31,66 GB | 316,65 GB | US$ 0,7283 | US$ 7,2829 |
+| SÓ NO PAPEL · S3 us-west-2: guarda dos recibos (12 meses acumulados) | US$ 0,023 por GB-mês (primeiros 50 TB) | `AmazonS3` `usagetype=USW2-TimedStorage-ByteHrs` `regionCode=us-west-2` SKU Z3FQZG73HYSPVABR | 31,66 GB | 316,65 GB | US$ 0,7283 | US$ 7,2829 |
+| Logs da `novapay-api`: entrada | US$ 0,50 por GB | `AmazonCloudWatch` `usagetype=USE1-VendedLog-Bytes` SKU GHRXAWYBWDN7X39F | 1,37 GB | 13,68 GB | US$ 0,6839 | US$ 6,8395 |
+| Logs da `novapay-api`: guarda (sem retenção, 12 meses, tamanho cru = teto) | US$ 0,03 por GB-mês | `AmazonCloudWatch` `usagetype=USE1-TimedStorage-ByteHrs` SKU 6K9ADYQAHV5KX9KZ | 16,41 GB | 164,15 GB | US$ 0,4924 | US$ 4,9244 |
+| Lambda `novapay-api`: chamadas | US$ 0,20 por milhão | `AWSLambda` `usagetype=Request-ARM` `regionCode=us-east-1` SKU K7BX6567RJ67A2KE | 2.294.940 chamadas | 22.949.400 chamadas | US$ 0,4590 | US$ 4,5899 |
+| Lambda `novapay-payouts` (arm64, 512 MB): computação (0,436 s por payout = teto) | US$ 0,0000133334 por GB-s | `AWSLambda` `usagetype=Lambda-GB-Second-ARM` `regionCode=us-east-1` SKU 72SBSFWPMDTH8S3J | 31.961 GB-s | 319.607 GB-s | US$ 0,4261 | US$ 4,2614 |
+| DynamoDB dos payouts: payout + razão com índice (4 WRU) + 1 RRU de consulta por lojista | US$ 0,625/M WRU; US$ 0,125/M RRU | `AmazonDynamoDB` `usagetype=WriteRequestUnits` SKU FGXVD96DKJMUASY3; `ReadRequestUnits` SKU 4W4ZMC46EHE8XTTZ | 586.434 WRU + 146.608 RRU | 5.864.340 WRU + 1.466.085 RRU | US$ 0,3848 | US$ 3,8485 |
+| Orçamento US$ 50 com ações (fixo) | US$ 0,10 por orçamento-dia (faixa paga) | `AWSBudgets` `usagetype=ActionEnabledBudgetsUsage` SKU H8ZKA3NDUDG5HWHM | 1 x 30,42 dias | 1 x 30,42 dias | US$ 3,0417 | US$ 3,0417 |
+| CloudFront Functions (`novapay-rewrite`) | US$ 0,10 por milhão (faixa paga) | `AmazonCloudFront` `usagetype=Executions-CloudFrontFunctions` SKU QAZUUEJG8GARJCET | 3.041.670 execuções | 30.416.700 execuções | US$ 0,3042 | US$ 3,0417 |
+| Saída dos recibos para a internet (S3 direto) | US$ 0,09 por GB (primeiros 10 TB) | `AWSDataTransfer` `usagetype=DataTransfer-Out-Bytes` `fromRegionCode=us-east-1` SKU HQEH3ZWJVT46JHRG | 2,64 GB | 26,39 GB | US$ 0,2375 | US$ 2,3749 |
+| Tráfego do health check na API de us-east-1 (API Gateway + Lambda 2 ms + logs) | US$ 1,00/M req; US$ 0,0000133334/GB-s; US$ 0,20/M; US$ 0,50/GB | SKUs FC2TWT2UEPTBKVBX, 72SBSFWPMDTH8S3J, K7BX6567RJ67A2KE, GHRXAWYBWDN7X39F | 1.401.602 checagens | 1.401.602 checagens | US$ 2,1090 | US$ 2,1090 |
+| Route 53: health check HTTPS da API de us-east-1 (failover do POST) | US$ 0,50 + US$ 1,00 (opção HTTPS) por mês | `AmazonRoute53` `usagetype=Health-Check-AWS` SKU URRRFRNVRT3XZBG6 (faixa paga); `Health-Check-Option-AWS` SKU T9BUZ8SXFA6XMDPT | 1 health check + 1 opção | 1 health check + 1 opção | US$ 1,5000 | US$ 1,5000 |
+| Alarmes CloudWatch (fixo: 8) | US$ 0,10 por alarme-mês | `AmazonCloudWatch` `usagetype=CW:AlarmMonitorUsage` `regionCode=us-east-1` SKU EVETVUGEN3MUTMXM | 8 alarmes | 8 alarmes | US$ 0,8000 | US$ 0,8000 |
+| Transferência us-east-1 -> us-west-2 (tabelas globais + recibos) | US$ 0,02 por GB | `AWSDataTransfer` `usagetype=USE1-USW2-AWS-Out-Bytes` SKU XGXYRYWGNXSSEUVT | 3,84 GB | 38,41 GB | US$ 0,0768 | US$ 0,7682 |
+| Logs da `novapay-payouts` (640 B por payout, teto; entrada + 12 meses guardados) | US$ 0,50 por GB; US$ 0,03 por GB-mês | SKUs GHRXAWYBWDN7X39F, 6K9ADYQAHV5KX9KZ | 0,0874 GB + 1,05 GB guardados | 0,8739 GB + 10,49 GB guardados | US$ 0,0752 | US$ 0,7515 |
+| Route 53: zona hospedada (registros de failover da API) | US$ 0,50 por zona-mês | `AmazonRoute53` `usagetype=HostedZone` SKU KVPGEJE88UW8S779 | 1 zona | 1 zona | US$ 0,5000 | US$ 0,5000 |
+| Secrets Manager `novapay-agent-key` (fixo) | US$ 0,40 por segredo-mês + US$ 0,05 por 10.000 chamadas | `AWSSecretsManager` `usagetype=USE1-AWSSecretsManager-Secrets` SKU BJ3PQ9BYGU6P632F; `USE1-AWSSecretsManagerAPIRequest` SKU 4MDZ5VNEJPMUTG9B | 1 segredo + 14 chamadas | 1 segredo + 14 chamadas | US$ 0,4001 | US$ 0,4001 |
+| Lambda `novapay-status` + API do CloudWatch (fixo) | GB-s e chamadas como acima; CloudWatch US$ 0,01 por 1.000 | SKUs 72SBSFWPMDTH8S3J, K7BX6567RJ67A2KE; `AmazonCloudWatch` `usagetype=CW:Requests` SKU UTXVGKBT732UDP5N | 8.760 chamadas; 4.806 GB-s; 26.280 chamadas CloudWatch | 8.760 chamadas; 4.806 GB-s; 26.280 chamadas CloudWatch | US$ 0,3286 | US$ 0,3286 |
+| S3: LIST no cofre de backups + leitura da política dos recibos (fixo) | US$ 0,005 por 1.000 LIST; US$ 0,004 por 10.000 | SKUs E9YHNFENF4XQBZR6, ZWQ6Q48CRJXX4FXE | 8.760 LIST + 8.760 outras | 8.760 LIST + 8.760 outras | US$ 0,0473 | US$ 0,0473 |
+| Robô de tráfego: agendador + 72 chamadas/dia à Lambda (fixo) | US$ 1,00 por milhão + Lambda como acima | `AWSEvents` `usagetype=USE1-ScheduledInvocation` SKU UYXR5PNB8BYSVPGV (faixa paga); SKUs Lambda acima | 2.190 execuções | 2.190 execuções | US$ 0,0266 | US$ 0,0266 |
+| Relógio da página de status (fixo) | US$ 1,00 por milhão (faixa paga) | `AWSEvents` `usagetype=USE1-ScheduledInvocation` SKU UYXR5PNB8BYSVPGV | 8.760 execuções | 8.760 execuções | US$ 0,0088 | US$ 0,0088 |
+| CloudFront: envio para a origem | US$ 0,02 por GB | `AmazonCloudFront` `usagetype=US-DataTransfer-Out-OBytes` SKU AGSZEF5XC2MG4FUH | 0,0180 GB | 0,1800 GB | US$ 0,0004 | US$ 0,0036 |
+| Logs do status e da plataforma (fixo) | US$ 0,50 por GB entrada; US$ 0,03 por GB-mês | SKUs GHRXAWYBWDN7X39F, 6K9ADYQAHV5KX9KZ | 0,0045 GB entrada + 0,0007 GB guardados | 0,0045 GB entrada + 0,0007 GB guardados | US$ 0,0023 | US$ 0,0023 |
+| Lambda `novapay-payouts`: chamadas (lotes de 1.000 + 1 divisora) | US$ 0,20 por milhão | `AWSLambda` `usagetype=Request-ARM` SKU K7BX6567RJ67A2KE | 6 por noite = 182,50 | 50 por noite = 1.521 | US$ 0,0000 | US$ 0,0003 |
+| Lambda `novapay-platform` (fixo) | como acima | SKUs 72SBSFWPMDTH8S3J, K7BX6567RJ67A2KE | 9,83 GB-s + 5 chamadas | 9,83 GB-s + 5 chamadas | US$ 0,0001 | US$ 0,0001 |
+| Relógio dos payouts 18:00 CT (Scheduler) | US$ 1,00 por milhão (faixa paga) | `AWSEvents` `usagetype=USE1-ScheduledInvocation` SKU UYXR5PNB8BYSVPGV | 30,42 execuções | 30,42 execuções | US$ 0,0000 | US$ 0,0000 |
+| Fila de erros (DLQ, SQS padrão): vazia numa noite normal | US$ 0,40 por milhão | `AWSQueueService` `usagetype=Requests-RBP` `regionCode=us-east-1` SKU 8RN6B8U4MERHRXP3 | 0 mensagens | 0 mensagens | US$ 0,0000 | US$ 0,0000 |
+| Route 53: consultas DNS (registro alias) | US$ 0 (alias) | `AmazonRoute53` `usagetype=Intra-AWS-DNS-Queries` SKU SJ2RJA9FC4AMHVM9 | alias | alias | US$ 0,0000 | US$ 0,0000 |
+| SÓ NO PAPEL · API Gateway us-west-2 (parada) | US$ 1,00 por milhão | `AmazonApiGateway` `usagetype=USW2-ApiGatewayHttpRequest` SKU 3SQQ3927Z9JFR3Z7 | 0 requisições num dia normal | 0 requisições num dia normal | US$ 0,0000 | US$ 0,0000 |
+| us-east-1: escritas das 4 tabelas viram rWRU (no lugar de WRU, mesmo preço) | US$ 0,625 por milhão de rWRU | `AmazonDynamoDB` `usagetype=ReplWriteRequestUnits` `regionCode=us-east-1` SKU 3XWM5KJM296GT93W | 4.883.097 rWRU no lugar de WRU: diferença | 48.830.970 rWRU no lugar de WRU: diferença | US$ 0,0000 | US$ 0,0000 |
+| SÓ NO PAPEL · Lambdas `novapay-api` e `novapay-payouts` us-west-2 (paradas) | US$ 0,0000133334 por GB-s; US$ 0,20 por milhão | `AWSLambda` `usagetype=USW2-Lambda-GB-Second-ARM` SKU T3BEHFG5V4TZDT76; `USW2-Request-ARM` SKU 6SKZPR8753NAAQ4W | 0 chamadas num dia normal | 0 chamadas num dia normal | US$ 0,0000 | US$ 0,0000 |
+| SÓ NO PAPEL · Relógio dos payouts us-west-2 (DESLIGADO até o failover) | US$ 1,00 por milhão (faixa paga) | `AWSEvents` `usagetype=USW2-ScheduledInvocation` SKU QNGCFAB5SW8AUQEB | 0 execuções (desligado) | 0 execuções (desligado) | US$ 0,0000 | US$ 0,0000 |
+| **Total** | | | | | **US$ 120,49** | **US$ 1.126,01** |
+
+**Nota, fora do total: um dia de failover.** Como na (c), o que us-west-2 gasta num dia de failover deixa de ser
+gasto em us-east-1. O total do mês quase não muda.
+
+**Nota, fora do total: cópia inicial.** Ligar as tabelas globais e a replicação do S3 copia o que já existe uma vez
+(escritas replicadas, PUTs e transferência). É um custo de uma vez, não por mês.
 
 ## Correções em relação ao rascunho de `options/_common.py` e dos `diagram.py`
 

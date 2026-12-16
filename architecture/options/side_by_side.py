@@ -1,9 +1,9 @@
-"""Junta os PNGs das opções (a), (b) e (c) lado a lado, cada um com o seu título.
+"""Junta os PNGs das opções (a) a (d) lado a lado, cada um com o seu título.
 
-Rode a partir da raiz do repo, depois de gerar as três opções (a primeiro: ela é o molde de b e c):
+Rode a partir da raiz do repo, depois de gerar as opções (a primeiro: ela é o molde das outras):
     ~/.venvs/diagrams/bin/python architecture/options/side_by_side.py
 
-As três usam a MESMA escala e ficam alinhadas pelo topo, então as partes iguais aparecem na mesma altura.
+Todas usam a MESMA escala e ficam alinhadas pelo topo, então as partes iguais aparecem na mesma altura.
 """
 import glob
 
@@ -11,7 +11,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 OPT = [("a", "Opção (a): manter o servidor antigo de payouts, só que maior"),
        ("b", "Opção (b): aposentar o servidor antigo de payouts"),
-       ("c", "Opção (c): a opção (b) mais uma segunda região para o Checkout")]
+       ("c", "Opção (c): a opção (b) mais uma segunda região para o Checkout"),
+       ("d", "Opção (d): a opção (c) mais a NovaPay inteira na segunda região, com os payouts")]
 SCALE, GAP, TOP = 0.5, 80, 200
 font = ImageFont.truetype(glob.glob("/usr/share/fonts/**/DejaVuSans-Bold.ttf", recursive=True)[0], 64)
 ims = []

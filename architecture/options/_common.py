@@ -404,9 +404,11 @@ def _pins(cfg, ref, mine):
     low = min(min(float(c.split(",")[1]) for c in ref["clusters"].values()),
               min(v[1] - v[3] / 2 for v in rn.values()))
     row_h = max([sz[k][3] for k, r in cfg.get("place", {}).items() if r[0] == "below"] or [0])
-    for nid, (kind, anchor) in cfg.get("place", {}).items():
+    for nid, (kind, anchor, *row) in cfg.get("place", {}).items():
+        # ("below", nó, n): n-ésima faixa abaixo de tudo (0 = a primeira), para peças com a mesma coluna
         x, y = rn[anchor][:2]
-        pos[nid] = [x, y] if kind == "at" else [x, low - 260 - row_h / 2]
+        n = row[0] if row else 0
+        pos[nid] = [x, y] if kind == "at" else [x, low - 260 - row_h / 2 - n * (row_h + 80)]
     missing = [n[0] for n in cfg["nodes"] if n[0] not in pos]
     assert not missing, f"sem lugar no molde (use 'place'): {missing}"
     # quadros de texto (legenda, riscos, preço): numa linha, no topo, a partir de onde começava a legenda do molde

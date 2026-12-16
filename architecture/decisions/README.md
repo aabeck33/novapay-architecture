@@ -3,3 +3,4 @@
 | ADR | Título | Status | Decidido por |
 |---|---|---|---|
 | [ADR-001](ADR-001-retire-payouts-server.md) | Aposentar o servidor antigo de payouts | proposed | (em aberto) |
+| ADR-002 (ainda sem arquivo) | Opção (d): a NovaPay inteira também em us-west-2, com os payouts | proposed | (em aberto) |
