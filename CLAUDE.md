@@ -44,3 +44,8 @@ Memória deste repo para os agentes. Escrito para **Dana Brooks, CTO** (fonte: R
 | Decisões de arquitetura e o que vai ao board | Dana Brooks, CTO |
 
 No bootcamp, quem dá todo OK é o humano no teclado (fonte: POLICY.md seção 6).
+
+## Specs primeiro
+Sempre leia o brief e a spec em `architecture/specs/` antes de qualquer trabalho de desenho - porque o desenho precisa responder ao que foi pedido.
+Sempre coloque preço em todo desenho, em 1x e em 10x, na região da nossa NovaPay, a partir da lista de preços da AWS - porque a decisão depende do custo.
+Sempre marque cada checagem de Feito quando da spec antes de dizer que terminou - porque "pronto" precisa de prova.
